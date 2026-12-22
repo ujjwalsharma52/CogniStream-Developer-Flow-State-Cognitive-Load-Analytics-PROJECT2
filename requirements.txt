@@ -1,0 +1,9 @@
+polars
+pandas
+fastapi
+uvicorn[standard]
+pydantic
+clickhouse-connect
+python-dotenv
+pytest
+httpx
