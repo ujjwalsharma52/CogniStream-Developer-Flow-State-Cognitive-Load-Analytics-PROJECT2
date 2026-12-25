@@ -3,7 +3,8 @@ pandas
 fastapi
 uvicorn[standard]
 pydantic
-clickhouse-connect
 python-dotenv
 pytest
 httpx
+
+psycopg[binary]>=3.3.0
