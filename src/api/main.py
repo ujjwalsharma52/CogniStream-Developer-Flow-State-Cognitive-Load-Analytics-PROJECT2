@@ -1,0 +1,147 @@
+
+import polars as pl
+
+from fastapi import FastAPI, HTTPException, Query
+
+from src.ingestion.database import get_db_connection
+from src.analytics.developer_analytics import generate_developer_summary
+
+
+app = FastAPI(
+    title="CogniStream API",
+    description="Developer Flow-State and Cognitive Load Analytics API",
+    version="1.0.0",
+)
+
+
+@app.get("/")
+def root():
+    """Welcome endpoint."""
+    return {
+        "message": "Welcome to CogniStream API",
+        "status": "running",
+    }
+
+
+@app.get("/api/health")
+def health_check():
+    """Check API and PostgreSQL database connection."""
+    try:
+        with get_db_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+                cursor.fetchone()
+
+        return {
+            "api_status": "healthy",
+            "database_status": "connected",
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "api_status": "unhealthy",
+                "database_status": "disconnected",
+            },
+        )
+
+
+@app.get("/api/events")
+def get_activity_events(
+    limit: int = Query(default=100, ge=1, le=1000)
+):
+    """Fetch recent developer activity events."""
+    query = """
+        SELECT
+            event_id,
+            developer_id,
+            tool_name,
+            event_type,
+            event_time,
+            duration_seconds,
+            project_id
+        FROM activity_events
+        ORDER BY event_time DESC
+        LIMIT %s
+    """
+
+    try:
+        with get_db_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query, (limit,))
+                rows = cursor.fetchall()
+                columns = [
+                    column.name for column in cursor.description
+                ]
+                events = [
+                    dict(zip(columns, row))
+                    for row in rows
+                ]
+
+        return {
+            "total_events": len(events),
+            "events": events,
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to fetch activity events",
+        )
+
+
+@app.get("/api/analytics/developers")
+def get_developer_analytics():
+    """Generate activity analytics for each developer."""
+
+    query = """
+        SELECT
+            event_id,
+            developer_id,
+            tool_name,
+            event_type,
+            event_time,
+            duration_seconds,
+            project_id
+        FROM activity_events
+    """
+
+    try:
+        with get_db_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query)
+                rows = cursor.fetchall()
+
+                columns = [
+                    column.name for column in cursor.description
+                ]
+
+                events = [
+                    dict(zip(columns, row))
+                    for row in rows
+                ]
+
+        df = pl.DataFrame(
+            events,
+            schema_overrides={
+                "event_id": pl.String,
+                "developer_id": pl.String,
+                "tool_name": pl.String,
+                "event_type": pl.String,
+                "project_id": pl.String,
+            },
+        )
+
+        summary = generate_developer_summary(df)
+
+        return {
+            "total_developers": summary.height,
+            "developers": summary.to_dicts(),
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to generate developer analytics",
+        )
