@@ -81,7 +81,7 @@ function App() {
         <header className="topbar">
           <div>
             <h1>Dashboard Overview</h1>
-            <p>Welcome back! Here's your workflow summary.</p>
+            <p>Track your productivity, focus time, and developer workflow insights.</p>
           </div>
    <select
   className="date-button"
