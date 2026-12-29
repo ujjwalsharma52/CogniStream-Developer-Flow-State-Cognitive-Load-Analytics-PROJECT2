@@ -702,3 +702,147 @@
     grid-template-columns: 1fr;
   }
 }
+/* FLOW SESSIONS PAGE */
+
+.flow-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.flow-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 18px;
+  min-width: 650px;
+}
+
+.flow-table th {
+  color: #929bb2;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid #29314a;
+  white-space: nowrap;
+}
+
+.flow-table td {
+  color: #dce2f1;
+  font-size: 13px;
+  padding: 16px;
+  border-bottom: 1px solid #252d43;
+  white-space: nowrap;
+}
+
+.flow-table tr:last-child td {
+  border-bottom: none;
+}
+
+.flow-table tbody tr:hover {
+  background: rgba(139, 92, 246, 0.06);
+}
+
+.flow-status {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.flow-status.deep-focus {
+  color: #62e6ad;
+  background: rgba(34, 197, 139, 0.13);
+}
+
+.flow-status.focused {
+  color: #8eb8ff;
+  background: rgba(59, 130, 246, 0.13);
+}
+
+.flow-status.moderate {
+  color: #f6c66b;
+  background: rgba(245, 158, 11, 0.13);
+}
+
+.flow-note {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid #34304f;
+  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.07);
+  color: #aeb6cc;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* FLOW SESSIONS RESPONSIVE */
+
+@media (max-width: 900px) {
+  .flow-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .flow-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flow-table {
+    min-width: 600px;
+  }
+}
+/* FLOW SESSION TABLE ALIGNMENT FIX */
+
+.flow-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+.flow-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1.5fr 0.8fr 0.9fr 1.1fr;
+  align-items: center;
+  gap: 12px;
+  min-width: 780px;
+  padding: 15px 12px;
+  border-bottom: 1px solid #252d43;
+  color: #dce2f1;
+  font-size: 13px;
+}
+
+.flow-header {
+  color: #929bb2;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid #29314a;
+}
+
+.flow-row:not(.flow-header):hover {
+  background: rgba(139, 92, 246, 0.06);
+}
+
+.flow-row strong {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.flow-date,
+.flow-time {
+  white-space: nowrap;
+}
+
+.flow-table::-webkit-scrollbar {
+  height: 6px;
+}
+
+.flow-table::-webkit-scrollbar-thumb {
+  background: #454064;
+  border-radius: 10px;
+}

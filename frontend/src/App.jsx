@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import './App.css'
 
@@ -8,6 +7,54 @@ const activities = [
   { tool: 'SL', name: 'Slack', event: 'Team message', time: '10:02 AM', duration: '3 min', type: 'message' },
   { tool: 'VS', name: 'Visual Studio Code', event: 'Coding session', time: '10:08 AM', duration: '32 min', type: 'coding' },
   { tool: 'JR', name: 'Jira', event: 'Task update', time: '10:45 AM', duration: '4 min', type: 'task' },
+]
+
+const flowSessions = [
+  {
+    id: 1,
+    date: 'Dec 29, 2026',
+    start: '09:00 AM',
+    end: '10:15 AM',
+    duration: 75,
+    interruptions: 0,
+    status: 'Deep Focus',
+  },
+  {
+    id: 2,
+    date: 'Dec 29, 2026',
+    start: '10:30 AM',
+    end: '11:20 AM',
+    duration: 50,
+    interruptions: 1,
+    status: 'Focused',
+  },
+  {
+    id: 3,
+    date: 'Dec 28, 2026',
+    start: '02:00 PM',
+    end: '02:40 PM',
+    duration: 40,
+    interruptions: 2,
+    status: 'Moderate',
+  },
+  {
+    id: 4,
+    date: 'Dec 27, 2026',
+    start: '11:00 AM',
+    end: '12:30 PM',
+    duration: 90,
+    interruptions: 0,
+    status: 'Deep Focus',
+  },
+  {
+    id: 5,
+    date: 'Dec 26, 2026',
+    start: '03:15 PM',
+    end: '04:00 PM',
+    duration: 45,
+    interruptions: 1,
+    status: 'Focused',
+  },
 ]
 
 const chartData = [
@@ -121,7 +168,26 @@ function App() {
         </header>
 
         <div className="dashboard">
-          {active === 'Activity' ? (
+          {active === 'Flow Sessions' ? (
+            <>
+              <section className="welcome">
+                <div>
+                  <p className="eyebrow">DEVELOPER WORKSPACE</p>
+                  <h1>Flow Sessions</h1>
+                  <p className="subtitle">
+                    Explore estimated focus sessions and uninterrupted work patterns.
+                  </p>
+                </div>
+              </section>
+
+              <FlowSessionsPage />
+
+              <footer className="footer">
+                <span>© 2026 CogniStream. Developer workflow analytics.</span>
+                <span>Sample dashboard · Not connected to live data</span>
+              </footer>
+            </>
+          ) : active === 'Activity' ? (
             <>
               <section className="welcome">
                 <div>
@@ -363,6 +429,131 @@ function App() {
         </div>
       </main>
     </div>
+  )
+}
+
+function FlowSessionsPage() {
+  const totalMinutes = flowSessions.reduce(
+    (total, session) => total + session.duration,
+    0
+  )
+  const averageDuration = Math.round(totalMinutes / flowSessions.length)
+  const longestSession = Math.max(
+    ...flowSessions.map((session) => session.duration)
+  )
+  const totalInterruptions = flowSessions.reduce(
+    (total, session) => total + session.interruptions,
+    0
+  )
+
+  return (
+    <>
+      <section className="metrics-grid">
+        <Metric
+          title="Total Sessions"
+          value={flowSessions.length}
+          unit=""
+          change="Recorded"
+          note="Sample session records"
+          icon="◎"
+        />
+        <Metric
+          title="Average Duration"
+          value={averageDuration}
+          unit="min"
+          change="Per session"
+          note="Average session length"
+          icon="◷"
+        />
+        <Metric
+          title="Longest Session"
+          value={longestSession}
+          unit="min"
+          change="Recorded"
+          note="Longest sample session"
+          icon="◉"
+        />
+        <Metric
+          title="Total Focus Time"
+          value={(totalMinutes / 60).toFixed(1)}
+          unit="hrs"
+          change="Estimated"
+          note="Across sample sessions"
+          icon="⌛"
+        />
+      </section>
+
+      <section className="panel recent-panel flow-sessions-panel">
+        <div className="panel-heading">
+          <div>
+            <h3>Flow Session History</h3>
+            <p>Recorded uninterrupted activity periods</p>
+          </div>
+          <span className="demo-label">DEMO DATA</span>
+        </div>
+
+        <div className="flow-table">
+          <div className="flow-row flow-header">
+            <span>Date</span>
+            <span>Start – End</span>
+            <span>Duration</span>
+            <span>Interruptions</span>
+            <span>Session Status</span>
+          </div>
+
+          {flowSessions.map((session) => (
+            <div className="flow-row" key={session.id}>
+              <span className="flow-date">{session.date}</span>
+              <span className="flow-time">
+                {session.start} – {session.end}
+              </span>
+              <strong>{session.duration} min</strong>
+              <span>{session.interruptions}</span>
+              <span
+                className={`flow-status ${session.status
+                  .toLowerCase()
+                  .replace(' ', '-')}`}
+              >
+                {session.status}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <p className="flow-note">
+          Session statuses are illustrative indicators based on sample data,
+          not a direct measurement of a developer's psychological state.
+        </p>
+      </section>
+
+      <section className="panel flow-summary-panel">
+        <div className="panel-heading">
+          <div>
+            <h3>Session Summary</h3>
+            <p>Overview of the sample session records</p>
+          </div>
+        </div>
+
+        <div className="flow-summary-grid">
+          <div>
+            <span>Total interruptions</span>
+            <strong>{totalInterruptions}</strong>
+          </div>
+          <div>
+            <span>Deep focus sessions</span>
+            <strong>
+              {flowSessions.filter((session) => session.status === 'Deep Focus').length}
+            </strong>
+          </div>
+          <div>
+            <span>Sessions over 60 min</span>
+            <strong>
+              {flowSessions.filter((session) => session.duration > 60).length}
+            </strong>
+          </div>
+        </div>
+      </section>
+    </>
   )
 }
 
