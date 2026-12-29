@@ -1,663 +1,450 @@
-import { useState } from 'react'
 import './App.css'
 
-const activities = [
-  { tool: 'VS', name: 'Visual Studio Code', event: 'Coding session', time: '09:00 AM', duration: '45 min', type: 'coding' },
-  { tool: 'GH', name: 'GitHub', event: 'Repository commit', time: '09:48 AM', duration: '5 min', type: 'commit' },
-  { tool: 'SL', name: 'Slack', event: 'Team message', time: '10:02 AM', duration: '3 min', type: 'message' },
-  { tool: 'VS', name: 'Visual Studio Code', event: 'Coding session', time: '10:08 AM', duration: '32 min', type: 'coding' },
-  { tool: 'JR', name: 'Jira', event: 'Task update', time: '10:45 AM', duration: '4 min', type: 'task' },
-]
-
-const flowSessions = [
-  {
-    id: 1,
-    date: 'Dec 29, 2026',
-    start: '09:00 AM',
-    end: '10:15 AM',
-    duration: 75,
-    interruptions: 0,
-    status: 'Deep Focus',
-  },
-  {
-    id: 2,
-    date: 'Dec 29, 2026',
-    start: '10:30 AM',
-    end: '11:20 AM',
-    duration: 50,
-    interruptions: 1,
-    status: 'Focused',
-  },
-  {
-    id: 3,
-    date: 'Dec 28, 2026',
-    start: '02:00 PM',
-    end: '02:40 PM',
-    duration: 40,
-    interruptions: 2,
-    status: 'Moderate',
-  },
-  {
-    id: 4,
-    date: 'Dec 27, 2026',
-    start: '11:00 AM',
-    end: '12:30 PM',
-    duration: 90,
-    interruptions: 0,
-    status: 'Deep Focus',
-  },
-  {
-    id: 5,
-    date: 'Dec 26, 2026',
-    start: '03:15 PM',
-    end: '04:00 PM',
-    duration: 45,
-    interruptions: 1,
-    status: 'Focused',
-  },
-]
-
-const chartData = [
-  { day: 'Mon', value: 55 },
-  { day: 'Tue', value: 75 },
-  { day: 'Wed', value: 48 },
-  { day: 'Thu', value: 90 },
-  { day: 'Fri', value: 68 },
-  { day: 'Sat', value: 40 },
-  { day: 'Sun', value: 62 },
-]
-
+import { useState } from 'react'
 function App() {
-  const [active, setActive] = useState('Overview')
-
-  const menu = [
-    {
-      section: 'WORKSPACE',
-      items: ['Overview', 'Activity', 'Flow Sessions', 'Context Switching'],
-    },
-    {
-      section: 'ANALYTICS',
-      items: ['Developer Insights', 'Reports'],
-    },
-  ]
-
+  const [activeMenu, setActiveMenu] = useState('Dashboard')
+  const [dateRange, setDateRange] = useState('Last 7 Days')
+  const dashboardStats = {
+  'Last 7 Days': {
+    sessions: 24,
+    focus: '18.5 hrs',
+    switches: 136
+  },
+  'Last 30 Days': {
+    sessions: 96,
+    focus: '74 hrs',
+    switches: 420
+  },
+  'Last 90 Days': {
+    sessions: 280,
+    focus: '215 hrs',
+    switches: 1150
+  }
+}
   return (
-    <div className="app-shell">
+    <div className="dashboard">
+
+      {/* Sidebar */}
       <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">C</div>
+        <h2>⚡ CogniStream</h2>
+
+        <p className="menu-title">WORKSPACE</p>
+        <div
+  className={`menu ${activeMenu === 'Dashboard' ? 'active' : ''}`}
+  onClick={() => setActiveMenu('Dashboard')}
+>
+  ▦ Dashboard
+</div>
+
+<div
+  className={`menu ${activeMenu === 'Flow Analytics' ? 'active' : ''}`}
+  onClick={() => setActiveMenu('Flow Analytics')}
+>
+  ● Flow Analytics
+</div>
+
+<div
+  className={`menu ${activeMenu === 'Context Switching' ? 'active' : ''}`}
+  onClick={() => setActiveMenu('Context Switching')}
+>
+  ⇄ Context Switching
+</div>
+
+<div
+  className={`menu ${activeMenu === 'Cognitive Load' ? 'active' : ''}`}
+  onClick={() => setActiveMenu('Cognitive Load')}
+>
+  ◆ Cognitive Load
+</div>
+
+<div
+  className={`menu ${activeMenu === 'Activity History' ? 'active' : ''}`}
+  onClick={() => setActiveMenu('Activity History')}
+>
+  ◷ Activity History
+</div>
+
+        <div className="profile">
+          <div className="avatar">K</div>
           <div>
-            <h2>CogniStream</h2>
-            <span>DEVELOPER ANALYTICS</span>
-          </div>
-        </div>
-
-        <div className="workspace-label">WORKSPACE</div>
-
-        <div className="workspace-card">
-          <div className="workspace-avatar">D</div>
-          <div>
-            <strong>Developer Space</strong>
-            <small>Personal workspace</small>
-          </div>
-          <span className="chevron">⌄</span>
-        </div>
-
-        {menu.map((group) => (
-          <div className="nav-group" key={group.section}>
-            <p className="nav-heading">{group.section}</p>
-
-            {group.items.map((item) => {
-              const icons = {
-                Overview: '◫',
-                Activity: '◷',
-                'Flow Sessions': '◎',
-                'Context Switching': '⇄',
-                'Developer Insights': '◈',
-                Reports: '▤',
-              }
-
-              return (
-                <button
-                  key={item}
-                  className={`nav-item ${active === item ? 'active' : ''}`}
-                  onClick={() => setActive(item)}
-                >
-                  <span className="nav-icon">{icons[item]}</span>
-                  {item}
-                </button>
-              )
-            })}
-          </div>
-        ))}
-
-        <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon">?</div>
-            <strong>Need help?</strong>
-            <p>Explore the CogniStream workspace.</p>
-            <button onClick={() => setActive('Reports')}>
-              Explore reports →
-            </button>
-          </div>
-
-          <div className="profile">
-            <div className="profile-avatar">U</div>
-            <div>
-              <strong>Developer</strong>
-              <small>Free workspace</small>
-            </div>
-            <span>•••</span>
+            <strong>Developer</strong>
+            <small>Frontend Team</small>
           </div>
         </div>
       </aside>
 
+      {/* Main Content */}
       <main className="main-content">
-        <header className="topbar">
-          <div className="breadcrumb">
-            Workspace <span>/</span> {active}
-          </div>
 
-          <div className="top-actions">
-            <span className="demo-label">DEMO DATA</span>
-            <button className="icon-button" aria-label="Notifications">
-              ♧
-            </button>
-            <div className="top-avatar">U</div>
+       {activeMenu === 'Dashboard' ? (
+  <>
+        <header className="topbar">
+          <div>
+            <h1>Dashboard Overview</h1>
+            <p>Welcome back! Here's your workflow summary.</p>
           </div>
+   <select
+  className="date-button"
+  value={dateRange}
+  onChange={(e) => setDateRange(e.target.value)}
+>
+  <option>Last 7 Days</option>
+  <option>Last 30 Days</option>
+  <option>Last 90 Days</option>
+</select>
         </header>
 
-        <div className="dashboard">
-          {active === 'Flow Sessions' ? (
-            <>
-              <section className="welcome">
-                <div>
-                  <p className="eyebrow">DEVELOPER WORKSPACE</p>
-                  <h1>Flow Sessions</h1>
-                  <p className="subtitle">
-                    Explore estimated focus sessions and uninterrupted work patterns.
-                  </p>
-                </div>
-              </section>
+        {/* Statistics */}
+        <section className="stats-grid">
 
-              <FlowSessionsPage />
+          <div className="stat-card">
+            <span>Flow Sessions</span>
+           <h2>{dashboardStats[dateRange].sessions}</h2>
+            <small>↑ 12% from last week</small>
+          </div>
 
-              <footer className="footer">
-                <span>© 2026 CogniStream. Developer workflow analytics.</span>
-                <span>Sample dashboard · Not connected to live data</span>
-              </footer>
-            </>
-          ) : active === 'Activity' ? (
-            <>
-              <section className="welcome">
-                <div>
-                  <p className="eyebrow">DEVELOPER WORKSPACE</p>
-                  <h1>Activity Overview</h1>
-                  <p className="subtitle">
-                    Explore your recorded developer activities and tool usage.
-                  </p>
-                </div>
-              </section>
+          <div className="stat-card">
+            <span>Focus Time</span>
+            <h2>{dashboardStats[dateRange].focus}</h2>
+            <small>↑ 8% from last week</small>
+          </div>
 
-              <ActivityPage />
+          <div className="stat-card">
+            <span>Context Switches</span>
+            <h2>{dashboardStats[dateRange].switches}</h2>
+            <small>↓ 5% from last week</small>
+          </div>
 
-              <footer className="footer">
-                <span>
-                  © 2026 CogniStream. Developer workflow analytics.
-                </span>
-                <span>Sample dashboard · Not connected to live data</span>
-              </footer>
-            </>
-          ) : (
-            <>
-              <section className="welcome">
-                <div>
-                  <p className="eyebrow">MONDAY, DECEMBER 28, 2026</p>
-                  <h1>
-                    {active === 'Overview'
-                      ? 'Your workspace at a glance'
-                      : active}
-                  </h1>
-                  <p className="subtitle">
-                    Understand your developer workflow and discover your
-                    productivity patterns.
-                  </p>
-                </div>
+          <div className="stat-card">
+            <span>Avg. Cognitive Load</span>
+            <h2>Medium</h2>
+            <small>Estimated indicator</small>
+          </div>
 
-                <button className="date-button">
-                  ▦ &nbsp; Last 7 days &nbsp;⌄
-                </button>
-              </section>
+        </section>
 
-              <section className="metrics-grid">
-                <Metric
-                  title="Focus Score"
-                  value="84"
-                  unit="/100"
-                  change="+8.2%"
-                  note="vs. previous period"
-                  icon="◎"
-                />
-                <Metric
-                  title="Flow Sessions"
-                  value="12"
-                  unit=""
-                  change="+12.5%"
-                  note="vs. previous period"
-                  icon="◉"
-                />
-                <Metric
-                  title="Active Time"
-                  value="6.4"
-                  unit="hrs"
-                  change="+5.4%"
-                  note="vs. previous period"
-                  icon="◷"
-                />
-                <Metric
-                  title="Context Switches"
-                  value="28"
-                  unit=""
-                  change="-10.2%"
-                  note="vs. previous period"
-                  icon="⇄"
-                  negative
-                />
-              </section>
+        {/* Analytics */}
+        <section className="analytics-grid">
 
-              <section className="charts-grid">
-                <div className="panel activity-panel">
-                  <div className="panel-heading">
-                    <div>
-                      <h3>Focus activity</h3>
-                      <p>Your weekly workflow overview</p>
-                    </div>
-                    <button className="select-button">
-                      This week ⌄
-                    </button>
-                  </div>
+          <div className="panel">
+            <h3>Weekly Activity</h3>
+            <p>Developer focus hours</p>
 
-                  <div className="chart-legend">
-                    <span>
-                      <i className="legend-dot purple"></i> Focus time
-                    </span>
-                    <span>
-                      <i className="legend-dot blue"></i> Other activity
-                    </span>
-                  </div>
+            <div className="weekly-chart">
+  <div className="chart-bar">
+    <span style={{ height: "45%" }}></span>
+    <small>Mon</small>
+  </div>
 
-                  <div className="bar-chart">
-                    {chartData.map((item) => (
-                      <div className="bar-column" key={item.day}>
-                        <div className="bar-track">
-                          <div
-                            className="bar-fill"
-                            style={{ height: `${item.value}%` }}
-                          ></div>
-                        </div>
-                        <span>{item.day}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+  <div className="chart-bar">
+    <span style={{ height: "75%" }}></span>
+    <small>Tue</small>
+  </div>
 
-                <div className="panel score-panel">
-                  <div className="panel-heading">
-                    <div>
-                      <h3>Focus distribution</h3>
-                      <p>Estimated workflow patterns</p>
-                    </div>
-                    <button className="more-button">•••</button>
-                  </div>
+  <div className="chart-bar">
+    <span style={{ height: "60%" }}></span>
+    <small>Wed</small>
+  </div>
 
-                  <div className="score-circle">
-                    <div>
-                      <strong>84%</strong>
-                      <span>Focus score</span>
-                    </div>
-                  </div>
+  <div className="chart-bar">
+    <span style={{ height: "90%" }}></span>
+    <small>Thu</small>
+  </div>
 
-                  <div className="distribution">
-                    <div>
-                      <i className="legend-dot purple"></i>
-                      <span>Focused activity</span>
-                      <strong>68%</strong>
-                    </div>
-                    <div>
-                      <i className="legend-dot blue"></i>
-                      <span>Other activity</span>
-                      <strong>22%</strong>
-                    </div>
-                    <div>
-                      <i className="legend-dot grey"></i>
-                      <span>Inactive time</span>
-                      <strong>10%</strong>
-                    </div>
-                  </div>
-                </div>
-              </section>
+  <div className="chart-bar">
+    <span style={{ height: "65%" }}></span>
+    <small>Fri</small>
+  </div>
 
-              <section className="panel tools-panel">
-                <div className="panel-heading">
-                  <div>
-                    <h3>Developer tool usage</h3>
-                    <p>Activity distribution across your tools</p>
-                  </div>
-                  <button className="more-button">•••</button>
-                </div>
+  <div className="chart-bar">
+    <span style={{ height: "80%" }}></span>
+    <small>Sat</small>
+  </div>
 
-                <div className="tool-row">
-                  <span>VS Code</span>
-                  <div className="tool-track">
-                    <div style={{ width: '82%' }}></div>
-                  </div>
-                  <strong>82%</strong>
-                </div>
+  <div className="chart-bar">
+    <span style={{ height: "50%" }}></span>
+    <small>Sun</small>
+  </div>
+</div>
+              </div>
 
-                <div className="tool-row">
-                  <span>GitHub</span>
-                  <div className="tool-track blue-track">
-                    <div style={{ width: '64%' }}></div>
-                  </div>
-                  <strong>64%</strong>
-                </div>
+          <div className="panel">
+            <h3>Workflow Insights</h3>
+            <p>Current activity indicators</p>
 
-                <div className="tool-row">
-                  <span>Slack</span>
-                  <div className="tool-track cyan-track">
-                    <div style={{ width: '38%' }}></div>
-                  </div>
-                  <strong>38%</strong>
-                </div>
+            <div className="insight">
+              <span>Flow State</span>
+              <strong className="green">High</strong>
+            </div>
+            <div className="insight">
+              <span>Context Switching</span>
+              <strong className="yellow">Moderate</strong>
+            </div>
+            <div className="insight">
+              <span>Cognitive Load</span>
+              <strong className="blue">Medium</strong>
+              </div>    
+              <div className="insight">
+  <span>Most Productive Day</span>
+  <strong className="green">Thursday</strong>
+</div>
 
-                <div className="tool-row">
-                  <span>Jira</span>
-                  <div className="tool-track grey-track">
-                    <div style={{ width: '24%' }}></div>
-                  </div>
-                  <strong>24%</strong>
-                </div>
-              </section>
+<div className="insight">
+  <span>Average Daily Focus</span>
+  <strong className="blue">2.6 hrs</strong>
+</div>
 
-              <section className="panel recent-panel">
-                <div className="panel-heading">
-                  <div>
-                    <h3>Recent activity</h3>
-                    <p>Your latest developer events</p>
-                  </div>
+<div className="insight">
+  <span>Workflow Interruptions</span>
+  <strong className="yellow">12</strong>
+</div>
+            </div>
+          
 
-                  <button
-                    className="view-button"
-                    onClick={() => setActive('Activity')}
-                  >
-                    View all →
-                  </button>
-                </div>
+        </section>
+        <section className="panel activity-panel">
+  <h3>Recent Developer Activity</h3>
+  <p>Latest workflow events</p>
 
-                <div className="activity-table">
-                  {activities.map((activity, index) => (
-                    <div className="activity-row" key={index}>
-                      <div className={`tool-avatar ${activity.type}`}>
-                        {activity.tool}
-                      </div>
+  <table className="activity-table">
+    <thead>
+      <tr>
+        <th>Activity</th>
+        <th>Category</th>
+        <th>Duration</th>
+        <th>Status</th>
+      </tr>
+    </thead>
 
-                      <div className="activity-name">
-                        <strong>{activity.name}</strong>
-                        <span>{activity.event}</span>
-                      </div>
+    <tbody>
+      <tr>
+        <td>Writing Code</td>
+        <td>Development</td>
+        <td>45 min</td>
+        <td>Completed</td>
+      </tr>
 
-                      <span className="activity-time">
-                        {activity.time}
-                      </span>
+      <tr>
+        <td>Debugging</td>
+        <td>Problem Solving</td>
+        <td>25 min</td>
+        <td>Completed</td>
+      </tr>
 
-                      <span className="activity-duration">
-                        {activity.duration}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
+      <tr>
+        <td>Code Review</td>
+        <td>Review</td>
+        <td>30 min</td>
+        <td>In Progress</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
 
-              <footer className="footer">
-                <span>
-                  © 2026 CogniStream. Developer workflow analytics.
-                </span>
-                <span>Sample dashboard · Not connected to live data</span>
-              </footer>
-            </>
-          )}
-        </div>
-      </main>
+        <footer>
+          CogniStream © 2026 | Developer Flow Analytics
+        </footer>
+  </>
+) : (
+  <>
+  
+    <header className="topbar">
+  <div>
+    <h1>{activeMenu}</h1>
+    <p>Explore your developer workflow insights.</p>
+  </div>
+
+  <div className="header-actions">
+    <input
+      type="text"
+      placeholder="Search..."
+      className="search-box"
+    />
+    <button className="notification-btn">🔔</button>
+  </div>
+</header>
+
+    {activeMenu === 'Flow Analytics' && (
+      <>
+  <section className="stats-grid">
+    <div className="stat-card">
+      <span>Total Flow Sessions</span>
+      <h2>24</h2>
     </div>
-  )
-}
+    <div className="stat-card">
+      <span>Average Focus Time</span>
+      <h2>42 min</h2>
+    </div>
+    <div className="stat-card">
+      <span>Context Switches</span>
+      <h2>12</h2>
+    </div>
+  </section>
+  <section className="panel">
+  <h2>Weekly Focus Time Trend</h2>
+  <p>Estimated developer focus time by day</p>
 
-function FlowSessionsPage() {
-  const totalMinutes = flowSessions.reduce(
-    (total, session) => total + session.duration,
-    0
-  )
-  const averageDuration = Math.round(totalMinutes / flowSessions.length)
-  const longestSession = Math.max(
-    ...flowSessions.map((session) => session.duration)
-  )
-  const totalInterruptions = flowSessions.reduce(
-    (total, session) => total + session.interruptions,
-    0
-  )
+  <div className="weekly-chart">
+    {[
+      { day: 'Mon', value: 50 },
+      { day: 'Tue', value: 70 },
+      { day: 'Wed', value: 60 },
+      { day: 'Thu', value: 90 },
+      { day: 'Fri', value: 75 },
+      { day: 'Sat', value: 40 },
+      { day: 'Sun', value: 65 }
+    ].map((item) => (
+      <div className="chart-bar" key={item.day}>
+        <span style={{ height: `${item.value}%` }}></span>
+        <small>{item.day}</small>
+      </div>
+    ))}
+  </div>
+</section>
+</>
+    )}
 
-  return (
-    <>
-      <section className="metrics-grid">
-        <Metric
-          title="Total Sessions"
-          value={flowSessions.length}
-          unit=""
-          change="Recorded"
-          note="Sample session records"
-          icon="◎"
-        />
-        <Metric
-          title="Average Duration"
-          value={averageDuration}
-          unit="min"
-          change="Per session"
-          note="Average session length"
-          icon="◷"
-        />
-        <Metric
-          title="Longest Session"
-          value={longestSession}
-          unit="min"
-          change="Recorded"
-          note="Longest sample session"
-          icon="◉"
-        />
-        <Metric
-          title="Total Focus Time"
-          value={(totalMinutes / 60).toFixed(1)}
-          unit="hrs"
-          change="Estimated"
-          note="Across sample sessions"
-          icon="⌛"
-        />
-      </section>
 
-      <section className="panel recent-panel flow-sessions-panel">
-        <div className="panel-heading">
-          <div>
-            <h3>Flow Session History</h3>
-            <p>Recorded uninterrupted activity periods</p>
-          </div>
-          <span className="demo-label">DEMO DATA</span>
+{activeMenu === 'Context Switching' && (
+  <section className="stats-grid">
+    <div className="stat-card">
+      <span>Total Context Switches</span>
+      <h2>12</h2>
+    </div>
+    <div className="stat-card">
+      <span>Average Switches Per Day</span>
+      <h2>4</h2>
+    </div>
+    <div className="stat-card">
+      <span>Workflow Interruptions</span>
+      <h2>8</h2>
+    </div>
+  </section>
+
+)}
+{activeMenu === 'Context Switching' && (
+  <section className="panel">
+    <h2>Daily Context Switching</h2>
+    <p>Number of task switches per day</p>
+
+    <div className="weekly-chart">
+      {[
+        { day: 'Mon', value: 40 },
+        { day: 'Tue', value: 65 },
+        { day: 'Wed', value: 50 },
+        { day: 'Thu', value: 90 },
+        { day: 'Fri', value: 70 },
+        { day: 'Sat', value: 45 },
+        { day: 'Sun', value: 60 }
+      ].map((item) => (
+        <div className="chart-bar" key={item.day}>
+          <span style={{ height: `${item.value}%` }}></span>
+          <small>{item.day}</small>
         </div>
+      ))}
+    </div>
+  </section>
+)}
 
-        <div className="flow-table">
-          <div className="flow-row flow-header">
-            <span>Date</span>
-            <span>Start – End</span>
-            <span>Duration</span>
-            <span>Interruptions</span>
-            <span>Session Status</span>
-          </div>
+{activeMenu === 'Cognitive Load' && (
+  <>
+    <section className="stats-grid">
+      <div className="stat-card">
+        <span>Average Cognitive Load</span>
+        <h2>Medium</h2>
+        <small>Estimated indicator</small>
+      </div>
 
-          {flowSessions.map((session) => (
-            <div className="flow-row" key={session.id}>
-              <span className="flow-date">{session.date}</span>
-              <span className="flow-time">
-                {session.start} – {session.end}
-              </span>
-              <strong>{session.duration} min</strong>
-              <span>{session.interruptions}</span>
-              <span
-                className={`flow-status ${session.status
-                  .toLowerCase()
-                  .replace(' ', '-')}`}
-              >
-                {session.status}
-              </span>
-            </div>
-          ))}
-        </div>
+      <div className="stat-card">
+        <span>High Load Periods</span>
+        <h2>3</h2>
+      </div>
 
-        <p className="flow-note">
-          Session statuses are illustrative indicators based on sample data,
-          not a direct measurement of a developer's psychological state.
-        </p>
-      </section>
+      <div className="stat-card">
+        <span>Focus Stability</span>
+        <h2>75%</h2>
+      </div>
+    </section>
 
-      <section className="panel flow-summary-panel">
-        <div className="panel-heading">
-          <div>
-            <h3>Session Summary</h3>
-            <p>Overview of the sample session records</p>
-          </div>
-        </div>
+    <section className="panel load-panel">
+      <h2>Cognitive Load Level</h2>
+      <p>Estimated developer workflow load</p>
 
-        <div className="flow-summary-grid">
-          <div>
-            <span>Total interruptions</span>
-            <strong>{totalInterruptions}</strong>
-          </div>
-          <div>
-            <span>Deep focus sessions</span>
-            <strong>
-              {flowSessions.filter((session) => session.status === 'Deep Focus').length}
-            </strong>
-          </div>
-          <div>
-            <span>Sessions over 60 min</span>
-            <strong>
-              {flowSessions.filter((session) => session.duration > 60).length}
-            </strong>
-          </div>
-        </div>
-      </section>
+      <div className="load-bar">
+        <div className="load-fill"></div>
+      </div>
+
+      <p className="load-label">Medium Load — 60%</p>
+    </section>
+  </>
+)}
+
+
+{activeMenu === 'Activity History' && (
+  <section className="panel">
+    <h2>Activity History</h2>
+
+    <table className="activity-table">
+      <thead>
+        <tr>
+          <th>Activity</th>
+          <th>Duration</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>Writing Code</td>
+          <td>45 min</td>
+          <td><span className="status completed">Completed</span></td>
+        </tr>
+
+        <tr>
+          <td>Debugging</td>
+          <td>25 min</td>
+          <td><span className="status completed">Completed</span></td>
+        </tr>
+
+        <tr>
+          <td>Code Review</td>
+          <td>30 min</td>
+          <td><span className="status progress">In Progress</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+)}
+{activeMenu === 'Flow Analytics' && (
+  <>
+    <section className="panel">
+  <h2>Weekly Flow Sessions</h2>
+  <div className="weekly-chart">
+    {[
+      { day: 'Mon', value: 40 },
+      { day: 'Tue', value: 65 },
+      { day: 'Wed', value: 50 },
+      { day: 'Thu', value: 90 },
+      { day: 'Fri', value: 70 },
+      { day: 'Sat', value: 45 },
+      { day: 'Sun', value: 60 }
+    ].map((item) => (
+      <div className="chart-bar" key={item.day}>
+        <span style={{ height: `${item.value}%` }}></span>
+        <small>{item.day}</small>
+      </div>
+    ))}
+  </div>
+  </section>
+
+  </>
+)}
+
     </>
-  )
-}
 
-function ActivityPage() {
-  const codingSessions = activities.filter(
-    (activity) => activity.type === 'coding'
-  ).length
+)}
 
-  const uniqueTools = new Set(
-    activities.map((activity) => activity.name)
-  ).size
-
-  return (
-    <>
-      <section className="metrics-grid">
-        <Metric
-          title="Total Events"
-          value={activities.length}
-          unit=""
-          change="Recorded"
-          note="Sample activity records"
-          icon="◷"
-        />
-
-        <Metric
-          title="Coding Sessions"
-          value={codingSessions}
-          unit=""
-          change="Tracked"
-          note="VS Code sessions"
-          icon="◎"
-        />
-
-        <Metric
-          title="Tools Used"
-          value={uniqueTools}
-          unit=""
-          change="Unique tools"
-          note="Across recorded events"
-          icon="▤"
-        />
-
-        <Metric
-          title="Total Duration"
-          value="89"
-          unit="min"
-          change="Estimated"
-          note="Based on sample records"
-          icon="◷"
-        />
-      </section>
-
-      <section className="panel recent-panel">
-        <div className="panel-heading">
-          <div>
-            <h3>All Developer Activities</h3>
-            <p>Recorded events across developer tools</p>
-          </div>
-          <span className="demo-label">DEMO DATA</span>
-        </div>
-
-        <div className="activity-table">
-          {activities.map((activity, index) => (
-            <div className="activity-row" key={index}>
-              <div className={`tool-avatar ${activity.type}`}>
-                {activity.tool}
-              </div>
-
-              <div className="activity-name">
-                <strong>{activity.name}</strong>
-                <span>{activity.event}</span>
-              </div>
-
-              <span className="activity-time">{activity.time}</span>
-              <span className="activity-duration">
-                {activity.duration}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-    </>
-  )
-}
-
-function Metric({ title, value, unit, change, note, icon, negative }) {
-  return (
-    <div className="metric-card">
-      <div className="metric-top">
-        <span>{title}</span>
-        <div className="metric-icon">{icon}</div>
-      </div>
-
-      <div className="metric-value">
-        {value}
-        <small>{unit}</small>
-      </div>
-
-      <div className="metric-bottom">
-        <span className={negative ? 'change positive' : 'change'}>
-          {change}
-        </span>
-        <span>{note}</span>
-      </div>
+      </main>
     </div>
   )
 }
