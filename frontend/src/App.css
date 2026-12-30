@@ -210,13 +210,22 @@ footer {
 
 /* Paste new CSS below this bracket */
 
-.stat-card {
-  background: white;
-  padding: 24px;
-}
+
 /* Weekly Productivity Chart */
 
-.weekly-chart {
+.we.stat-card {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}ekly-chart {
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
