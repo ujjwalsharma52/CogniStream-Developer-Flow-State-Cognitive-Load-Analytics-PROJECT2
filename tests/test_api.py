@@ -1,3 +1,5 @@
+
+from datetime import datetime
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
@@ -53,14 +55,14 @@ def test_health_endpoint(monkeypatch):
 def test_activity_events_endpoint(monkeypatch):
     class FakeCursor:
         description = [
-    SimpleNamespace(name="event_id"),
-    SimpleNamespace(name="developer_id"),
-    SimpleNamespace(name="tool_name"),
-    SimpleNamespace(name="event_type"),
-    SimpleNamespace(name="event_time"),
-    SimpleNamespace(name="duration_seconds"),
-    SimpleNamespace(name="project_id"),
-]
+            SimpleNamespace(name="event_id"),
+            SimpleNamespace(name="developer_id"),
+            SimpleNamespace(name="tool_name"),
+            SimpleNamespace(name="event_type"),
+            SimpleNamespace(name="event_time"),
+            SimpleNamespace(name="duration_seconds"),
+            SimpleNamespace(name="project_id"),
+        ]
 
         def execute(self, query, params):
             self.params = params
@@ -72,7 +74,7 @@ def test_activity_events_endpoint(monkeypatch):
                     "DEV1",
                     "VS Code",
                     "coding",
-                    "2026-12-29T10:00:00",
+                    datetime(2026, 12, 29, 10, 0, 0),
                     300.0,
                     "P1",
                 )
@@ -109,14 +111,15 @@ def test_activity_events_endpoint(monkeypatch):
 def test_developer_analytics_endpoint(monkeypatch):
     class FakeCursor:
         description = [
-    SimpleNamespace(name="event_id"),
-    SimpleNamespace(name="developer_id"),
-    SimpleNamespace(name="tool_name"),
-    SimpleNamespace(name="event_type"),
-    SimpleNamespace(name="event_time"),
-    SimpleNamespace(name="duration_seconds"),
-    SimpleNamespace(name="project_id"),
-]
+            SimpleNamespace(name="event_id"),
+            SimpleNamespace(name="developer_id"),
+            SimpleNamespace(name="tool_name"),
+            SimpleNamespace(name="event_type"),
+            SimpleNamespace(name="event_time"),
+            SimpleNamespace(name="duration_seconds"),
+            SimpleNamespace(name="project_id"),
+        ]
+
         def execute(self, query):
             pass
 
@@ -124,11 +127,11 @@ def test_developer_analytics_endpoint(monkeypatch):
             return [
                 (
                     "E1", "DEV1", "VS Code", "coding",
-                    "2026-12-29T10:00:00", 300.0, "P1",
+                    datetime(2026, 12, 29, 10, 0, 0), 300.0, "P1",
                 ),
                 (
                     "E2", "DEV1", "GitHub", "commit",
-                    "2026-12-29T10:10:00", 600.0, "P1",
+                    datetime(2026, 12, 29, 10, 10, 0), 600.0, "P1",
                 ),
             ]
 
@@ -163,3 +166,64 @@ def test_developer_analytics_endpoint(monkeypatch):
     assert data["developers"][0]["developer_id"] == "DEV1"
     assert data["developers"][0]["total_events"] == 2
     assert data["developers"][0]["total_duration_seconds"] == 900.0
+
+
+def test_flow_session_analytics_endpoint(monkeypatch):
+    class FakeCursor:
+        description = [
+            SimpleNamespace(name="developer_id"),
+            SimpleNamespace(name="tool_name"),
+            SimpleNamespace(name="event_time"),
+            SimpleNamespace(name="duration_seconds"),
+        ]
+
+        def execute(self, query):
+            pass
+
+        def fetchall(self):
+            return [
+                (
+                    "DEV1",
+                    "VS Code",
+                    datetime(2026, 12, 29, 10, 0, 0),
+                    300.0,
+                ),
+                (
+                    "DEV1",
+                    "GitHub",
+                    datetime(2026, 12, 29, 10, 10, 0),
+                    600.0,
+                ),
+            ]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+    class FakeConnection:
+        def cursor(self):
+            return FakeCursor()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+    monkeypatch.setattr(
+        "src.api.main.get_db_connection",
+        lambda: FakeConnection(),
+    )
+
+    response = client.get("/api/analytics/flow-sessions")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total_sessions"] == 1
+    assert data["sessions"][0]["developer_id"] == "DEV1"
+    assert data["sessions"][0]["total_events"] == 2
+    assert data["sessions"][0]["active_duration_seconds"] == 900.0
