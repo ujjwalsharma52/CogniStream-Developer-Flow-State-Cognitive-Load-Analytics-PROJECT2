@@ -1,6 +1,7 @@
 
 import polars as pl
 from src.analytics.flow_sessions import generate_flow_session_summary
+from src.analytics.cognitive_load import generate_cognitive_load_summary
 
 from fastapi import FastAPI, HTTPException, Query
 
@@ -210,4 +211,76 @@ def get_flow_session_analytics(
         raise HTTPException(
             status_code=503,
             detail="Unable to generate flow session analytics",
+        )
+        
+    
+@app.get("/api/analytics/cognitive-load")
+def get_cognitive_load_analytics(
+    inactivity_threshold_seconds: int = Query(
+        default=900,
+        ge=0,
+        le=86400,
+    )
+):
+    """Generate estimated workflow-load indicators for developers."""
+
+    query = """
+        SELECT
+            developer_id,
+            tool_name,
+            event_time,
+            duration_seconds
+        FROM activity_events
+        ORDER BY developer_id, event_time
+    """
+
+    try:
+        with get_db_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query)
+                rows = cursor.fetchall()
+
+                columns = [
+                    column.name for column in cursor.description
+                ]
+
+                events = [
+                    dict(zip(columns, row))
+                    for row in rows
+                ]
+
+        if not events:
+            return {
+                "total_developers": 0,
+                "developers": [],
+            }
+
+        df = pl.DataFrame(
+            events,
+            schema_overrides={
+                "developer_id": pl.String,
+                "tool_name": pl.String,
+                "duration_seconds": pl.Float64,
+            },
+        )
+
+        summary = generate_cognitive_load_summary(
+            df,
+            inactivity_threshold_seconds=inactivity_threshold_seconds,
+        )
+
+        return {
+            "total_developers": summary.height,
+            "developers": summary.to_dicts(),
+            "note": (
+                "Estimated workflow-load indicators only; "
+                "not a direct measurement of psychological "
+                "cognitive load."
+            ),
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to generate cognitive load analytics",
         )
